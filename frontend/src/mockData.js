@@ -19,7 +19,7 @@ export const menuItems = [
     description: "Colorful fried rice with mixed vegetables, liver, and authentic Nigerian flavors",
     price: 70,
     sizePrices: { Small: 60, Medium: 70, Large: 80 },
-    image: "https://customer-assets.emergentagent.com/job_adukes-kitchen/artifacts/v22l474p_image.png",
+    image: "/images/fried-rice.png",
     sizes: ["Small", "Medium", "Large"],
     popular: true
   },
@@ -63,7 +63,7 @@ export const menuItems = [
     description: "Sweet deep-fried dough balls, perfect as a snack or dessert",
     price: 30,
     sizePrices: { Small: 25, Medium: 30 },
-    image: "https://customer-assets.emergentagent.com/job_adukes-kitchen/artifacts/r0t08rer_image.png",
+    image: "/images/puff-puff.png",
     sizes: ["Small", "Medium"],
     popular: true
   },
@@ -96,7 +96,7 @@ export const menuItems = [
     description: "Sweet fried plantains, the perfect side dish",
     price: 15,
     sizePrices: { Small: 12, Large: 18 },
-    image: "https://customer-assets.emergentagent.com/job_adukes-kitchen/artifacts/d5fn85ag_image.png",
+    image: "/images/plantains.png",
     sizes: ["Small", "Large"],
     popular: true
   }
