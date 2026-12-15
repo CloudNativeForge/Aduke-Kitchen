@@ -1,0 +1,128 @@
+// The rules and wording of an Order Request (see GLOSSARY.md): when it can be
+// for, what the Customer must tell us, and how it reads in Aduke's email.
+// Everything here works in the Customer's local time.
+import { formatCad } from './money';
+
+export const NOTICE_HOURS = 48;
+
+// Hourly slots from 10 AM to 7 PM, so food arrives before 8 PM closing.
+export const TIME_SLOTS = Array.from({ length: 10 }, (_, i) => {
+  const hour = 10 + i;
+  const label = hour < 12 ? `${hour} AM` : hour === 12 ? '12 PM' : `${hour - 12} PM`;
+  return { hour, label };
+});
+
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+export const emptyOrderRequestForm = {
+  name: '',
+  phone: '',
+  email: '',
+  fulfilment: 'Pickup',
+  date: '',
+  hour: '',
+  notes: '',
+};
+
+function parseDate(isoDate) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate || '');
+  if (!match) return null;
+  const [, y, m, d] = match.map(Number);
+  const date = new Date(y, m - 1, d);
+  return date.getMonth() === m - 1 ? date : null;
+}
+
+function toIsoDate(date) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function slotStart(isoDate, hour) {
+  const date = parseDate(isoDate);
+  return date && new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour);
+}
+
+function earliestStart(now) {
+  return new Date(now.getTime() + NOTICE_HOURS * 60 * 60 * 1000);
+}
+
+/** The time slots that can still be requested on `isoDate`, given `now`. */
+export function availableSlots(isoDate, now) {
+  if (!parseDate(isoDate)) return TIME_SLOTS;
+  const earliest = earliestStart(now);
+  return TIME_SLOTS.filter(({ hour }) => slotStart(isoDate, hour) >= earliest);
+}
+
+/** The first date (YYYY-MM-DD) that still has an available time slot. */
+export function earliestRequestedDate(now) {
+  const earliest = earliestStart(now);
+  const day = new Date(earliest.getFullYear(), earliest.getMonth(), earliest.getDate());
+  if (availableSlots(toIsoDate(day), now).length === 0) day.setDate(day.getDate() + 1);
+  return toIsoDate(day);
+}
+
+/** e.g. "Friday 18 December 2026 at 2 PM" */
+export function describeRequestedDate(isoDate, hour) {
+  const date = parseDate(isoDate);
+  const slot = TIME_SLOTS.find((s) => s.hour === Number(hour));
+  if (!date || !slot) return '';
+  return `${WEEKDAYS[date.getDay()]} ${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()} at ${slot.label}`;
+}
+
+/** Returns { field: message } for every problem with the form; empty when it can be sent. */
+export function validateOrderRequest(form, now) {
+  const errors = {};
+  if (!form.name.trim()) errors.name = 'Please enter your name.';
+  if (form.phone.replace(/\D/g, '').length < 10) errors.phone = 'Please enter a phone number Aduke can call.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = 'Please enter a valid email address.';
+
+  const tooSoon = `Please choose a date and time at least ${NOTICE_HOURS} hours from now.`;
+  if (!parseDate(form.date)) {
+    errors.date = 'Please choose a Requested Date.';
+  } else if (availableSlots(form.date, now).length === 0) {
+    errors.date = tooSoon;
+  } else if (form.hour === '') {
+    errors.hour = 'Please choose a time.';
+  } else if (slotStart(form.date, Number(form.hour)) < earliestStart(now)) {
+    errors.date = tooSoon;
+  }
+  return errors;
+}
+
+/** What the Customer is asking for, in words shared by the email and the confirmation screen. */
+export function summariseOrderRequest(cart, form) {
+  const lines = cart.map((line) => ({
+    label: `${line.quantity} × ${line.name}${line.size ? ` (${line.size})` : ''}`,
+    total: formatCad(line.price * line.quantity),
+  }));
+  const subtotal = cart.reduce((sum, line) => sum + line.price * line.quantity, 0);
+  return {
+    name: form.name.trim(),
+    phone: form.phone.trim(),
+    email: form.email.trim(),
+    fulfilment: form.fulfilment,
+    requestedDate: describeRequestedDate(form.date, form.hour),
+    lines,
+    subtotal: formatCad(subtotal),
+    notes: form.notes.trim(),
+  };
+}
+
+/** The fields sent to Aduke's inbox for an Order Request. */
+export function orderRequestEmail(summary) {
+  return {
+    subject: `Order Request from ${summary.name} for ${summary.requestedDate}`,
+    name: summary.name,
+    phone: summary.phone,
+    email: summary.email,
+    fulfilment: summary.fulfilment,
+    requested_date: summary.requestedDate,
+    items: summary.lines.map((line) => `${line.label}: ${line.total}`).join('\n'),
+    estimated_subtotal: `${summary.subtotal} (delivery fee, if any, confirmed by Aduke)`,
+    notes: summary.notes,
+  };
+}

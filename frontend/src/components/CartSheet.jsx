@@ -11,6 +11,7 @@ import {
 import { Button } from './ui/button';
 import { useCart } from '../contexts/CartContext';
 import { formatCad } from '../lib/money';
+import { contactInfo } from '../mockData';
 
 export function CartSheet({ open, onOpenChange }) {
   const { cart, cartCount, removeFromCart, updateQuantity, clearCart } = useCart();
@@ -134,11 +135,17 @@ export function CartSheet({ open, onOpenChange }) {
 
         {cartCount > 0 && (
           <div className="flex flex-col gap-2 pt-4 border-t border-gray-100">
-            <a href="tel:+14374105630" onClick={() => onOpenChange(false)}>
-              <Button className="w-full bg-orange-600 hover:bg-orange-700">
-                Order Now
-              </Button>
-            </a>
+            <Button asChild className="w-full bg-orange-600 hover:bg-orange-700">
+              <Link to="/order-request" onClick={() => onOpenChange(false)}>
+                Send Order Request
+              </Link>
+            </Button>
+            <p className="text-center text-sm text-gray-500">
+              Prefer to call?{' '}
+              <a href={`tel:${contactInfo.phone.replace(/[^\d+]/g, '')}`} className="font-medium text-orange-600 hover:underline">
+                {contactInfo.phone}
+              </a>
+            </p>
             <Button
               variant="outline"
               className="w-full"

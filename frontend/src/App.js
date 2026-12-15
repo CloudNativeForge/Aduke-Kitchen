@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import Menu from './pages/Menu';
 import About from './pages/About';
 import Contact from './pages/Contact';
+import OrderRequest from './pages/OrderRequest';
 import { Toaster } from './components/ui/sonner';
 import { CartProvider } from './contexts/CartContext';
 import './App.css';
@@ -21,6 +22,7 @@ function App() {
             <Route path="/menu" element={<Menu />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/order-request" element={<OrderRequest />} />
           </Routes>
           <Footer />
           <Toaster />
