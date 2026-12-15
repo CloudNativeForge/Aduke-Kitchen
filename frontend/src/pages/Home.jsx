@@ -30,7 +30,7 @@ const Home = () => {
       <section
         className="relative h-screen flex items-center justify-center"
         style={{
-          backgroundImage: 'url(https://customer-assets.emergentagent.com/job_adukes-kitchen/artifacts/uury7gjb_image.png)',
+          backgroundImage: 'url(/images/hero.png)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundAttachment: 'fixed'
