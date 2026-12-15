@@ -372,3 +372,14 @@ test('changing the date clears a time that is no longer offered, and asks for a 
   expect(screen.getByText('Please choose a time.')).toBeInTheDocument();
   expect(sentForms).toHaveLength(0);
 });
+
+test.each(['ada@example', 'ada@.com', 'ada@example.', 'ada example@x.com', '@example.com', 'a@b@c.com'])(
+  'an email like "%s" is reported as invalid',
+  async (email) => {
+    const { user } = renderApp({ route: '/menu', now: NOW });
+    await fillCartAndOpenOrderRequest(user);
+    await user.type(screen.getByLabelText(/^email/i), email);
+    await user.click(sendButton());
+    expect(screen.getByText('Please enter a valid email address.')).toBeInTheDocument();
+  }
+);

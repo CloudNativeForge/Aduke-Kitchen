@@ -10,8 +10,8 @@ const SUBTOTAL_NOTE = '(delivery fee, if any, confirmed by Aduke)';
 // Hourly slots from 10 AM to 7 PM, so food arrives before 8 PM closing.
 export const TIME_SLOTS = Array.from({ length: 10 }, (_, i) => {
   const hour = 10 + i;
-  const label = hour < 12 ? `${hour} AM` : hour === 12 ? '12 PM' : `${hour - 12} PM`;
-  return { hour, label };
+  if (hour < 12) return { hour, label: `${hour} AM` };
+  return { hour, label: `${hour === 12 ? 12 : hour - 12} PM` };
 });
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -77,12 +77,22 @@ export function describeRequestedDate(isoDate, hour) {
   return `${WEEKDAYS[date.getDay()]} ${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()} at ${slot.label}`;
 }
 
+// One "@", no spaces, and a dot inside the domain. Checked without a regex
+// so no input can make it slow.
+function looksLikeEmail(email) {
+  const parts = email.split('@');
+  if (parts.length !== 2 || /\s/.test(email)) return false;
+  const [local, domain] = parts;
+  const dot = domain.lastIndexOf('.');
+  return local.length > 0 && dot > 0 && dot < domain.length - 1;
+}
+
 /** Returns { field: message } for every problem with the form; empty when it can be sent. */
 export function validateOrderRequest(form, now) {
   const errors = {};
   if (!form.name.trim()) errors.name = 'Please enter your name.';
   if (form.phone.replace(/\D/g, '').length < 10) errors.phone = 'Please enter a phone number Aduke can call.';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = 'Please enter a valid email address.';
+  if (!looksLikeEmail(form.email.trim())) errors.email = 'Please enter a valid email address.';
 
   if (form.fulfilment !== 'Delivery' && form.fulfilment !== 'Pickup') {
     errors.fulfilment = 'Please choose Delivery or Pickup.';
@@ -107,7 +117,7 @@ export function validateOrderRequest(form, now) {
 /** What the Customer is asking for, in words shared by the email and the confirmation screen. */
 export function summariseOrderRequest(cart, form) {
   const lines = cart.map((line) => ({
-    label: `${line.quantity} × ${line.name}${line.size ? ` (${line.size})` : ''}`,
+    label: line.size ? `${line.quantity} × ${line.name} (${line.size})` : `${line.quantity} × ${line.name}`,
     total: formatCad(line.price * line.quantity),
   }));
   const subtotal = cart.reduce((sum, line) => sum + line.price * line.quantity, 0);
