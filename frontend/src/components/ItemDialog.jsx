@@ -11,6 +11,7 @@ import {
 import { Button } from './ui/button';
 import { useCart } from '../contexts/CartContext';
 import { toast } from './ui/sonner';
+import { priceFor } from '../lib/menu';
 
 export function ItemDialog({ item, open, onOpenChange }) {
   const { addToCart } = useCart();
@@ -29,21 +30,13 @@ export function ItemDialog({ item, open, onOpenChange }) {
 
   if (!item) return null;
 
-  const getPriceForSize = (size) => {
-    if (item.sizePrices && size && item.sizePrices[size] != null) {
-      return item.sizePrices[size];
-    }
-    return item.price;
-  };
-
-  const displayPrice = getPriceForSize(selectedSize);
+  const displayPrice = priceFor(item, selectedSize);
 
   const handleAddToCart = () => {
     if (sizes.length > 0 && !selectedSize) return;
     addToCart(item, {
       size: selectedSize || undefined,
       quantity,
-      unitPrice: displayPrice,
     });
     toast.success(`${item.name} added to cart`, {
       description: selectedSize
@@ -98,7 +91,7 @@ export function ItemDialog({ item, open, onOpenChange }) {
                         : 'border-gray-200 hover:border-orange-300 text-gray-700'
                     }`}
                   >
-                    {size} ${getPriceForSize(size)}
+                    {size} ${priceFor(item, size)}
                   </button>
                 ))}
               </div>

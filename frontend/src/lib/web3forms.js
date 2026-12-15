@@ -1,7 +1,7 @@
 // Sends a form to Aduke's inbox through Web3Forms (https://web3forms.com).
 // The access key is public by design and is read from the
-// REACT_APP_WEB3FORMS_ACCESS_KEY build variable. Web3Forms uses the `email`
-// field as the reply-to address, so Aduke's Reply goes to the Customer.
+// REACT_APP_WEB3FORMS_ACCESS_KEY build variable. The Customer's `email` is
+// also sent as `replyto`, so Aduke's Reply goes straight to the Customer.
 
 const SUBMIT_URL = 'https://api.web3forms.com/submit';
 const FROM_NAME = "Aduke's Kitchen website";
@@ -27,7 +27,13 @@ export async function sendForm({ botcheck = false, ...fields }) {
     const response = await fetch(SUBMIT_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ access_key: accessKey, from_name: FROM_NAME, ...fields, botcheck }),
+      body: JSON.stringify({
+        access_key: accessKey,
+        from_name: FROM_NAME,
+        ...fields,
+        ...(fields.email && { replyto: fields.email }),
+        botcheck,
+      }),
     });
     result = await response.json();
   } catch (error) {

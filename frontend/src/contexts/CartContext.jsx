@@ -1,15 +1,10 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { menuItems } from '../mockData';
+import { priceFor } from '../lib/menu';
 
 const CartContext = createContext(null);
 
 const STORAGE_KEY = 'adukes-kitchen:cart';
-
-function priceFor(item, size) {
-  return item.sizePrices && size && item.sizePrices[size] != null
-    ? item.sizePrices[size]
-    : item.price;
-}
 
 // Only Menu Item ids, Sizes and quantities are saved. Names and prices are
 // looked up from the current menu on load, so a saved Cart never shows a
@@ -46,8 +41,8 @@ export function CartProvider({ children }) {
   }, [cart]);
 
   const addToCart = (item, options = {}) => {
-    const { size = null, quantity = 1, unitPrice } = options;
-    const price = unitPrice != null ? unitPrice : priceFor(item, size);
+    const { size = null, quantity = 1 } = options;
+    const price = priceFor(item, size);
     const lineItem = { ...item, size, quantity, price };
     setCart((prev) => [...prev, lineItem]);
   };
