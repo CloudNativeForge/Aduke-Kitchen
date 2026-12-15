@@ -283,7 +283,7 @@ const OrderRequest = () => {
             </div>
             <p className="-mt-4 text-sm text-gray-500">
               Please allow at least {NOTICE_HOURS} hours. Times are between {TIME_SLOTS[0].label} and{' '}
-              {TIME_SLOTS[TIME_SLOTS.length - 1].label}.
+              {TIME_SLOTS.at(-1).label}.
             </p>
 
             <div>

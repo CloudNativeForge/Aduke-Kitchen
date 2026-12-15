@@ -2,8 +2,8 @@
 // subpath imports such as "react-router/dom" or "@radix-ui/utils/react" fail.
 // When the default resolver can't find a module, look it up in the package's
 // "exports" map using CommonJS conditions.
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const CONDITIONS = ['development', 'require', 'node', 'default'];
 

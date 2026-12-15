@@ -5,7 +5,7 @@ export async function addToCart(user, name, { size, quantity = 1 } = {}) {
   await user.click(screen.getByRole('button', { name: `Add ${name} to cart` }));
   const dialog = await screen.findByRole('dialog');
   if (size) {
-    await user.click(within(dialog).getByRole('button', { name: new RegExp(`^${size} \\$`) }));
+    await user.click(within(dialog).getByRole('button', { name: new RegExp(String.raw`^${size} \$`) }));
   }
   for (let i = 1; i < quantity; i += 1) {
     await user.click(within(dialog).getByRole('button', { name: '+' }));

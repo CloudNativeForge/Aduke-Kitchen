@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { TextEncoder, TextDecoder } from 'util';
+import { TextEncoder, TextDecoder } from 'node:util';
 
 // jsdom gaps that react-router and the Radix UI components rely on
 Object.assign(global, { TextEncoder, TextDecoder });
