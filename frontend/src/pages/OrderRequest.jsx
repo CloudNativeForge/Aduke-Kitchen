@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Send } from 'lucide-react';
+import { CheckCircle2, MessageCircle, Send } from 'lucide-react';
 import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -14,6 +14,7 @@ import {
   earliestRequestedDate,
   emptyOrderRequestForm,
   orderRequestEmail,
+  orderRequestWhatsAppLink,
   summariseOrderRequest,
   validateOrderRequest,
 } from '../lib/orderRequest';
@@ -76,6 +77,20 @@ function Confirmation({ summary }) {
         </dl>
         <SummaryList summary={summary} />
         <p className="text-sm text-gray-500">Take a screenshot of this page to keep a record.</p>
+        <div className="space-y-2">
+          <p className="text-gray-700">Use WhatsApp? You can send your Order Request there too.</p>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full border-green-600 text-green-700 hover:bg-green-50"
+            onClick={() =>
+              window.open(orderRequestWhatsAppLink(summary, contactInfo.phone), '_blank', 'noopener,noreferrer')
+            }
+          >
+            <MessageCircle className="h-5 w-5 mr-2" />
+            Send on WhatsApp
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );

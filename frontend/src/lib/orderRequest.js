@@ -5,6 +5,8 @@ import { formatCad } from './money';
 
 export const NOTICE_HOURS = 48;
 
+const SUBTOTAL_NOTE = '(delivery fee, if any, confirmed by Aduke)';
+
 // Hourly slots from 10 AM to 7 PM, so food arrives before 8 PM closing.
 export const TIME_SLOTS = Array.from({ length: 10 }, (_, i) => {
   const hour = 10 + i;
@@ -133,7 +135,26 @@ export function orderRequestEmail(summary) {
     ...(summary.fulfilment === 'Delivery' && { delivery_address: summary.address, town: summary.town }),
     requested_date: summary.requestedDate,
     items: summary.lines.map((line) => `${line.label}: ${line.total}`).join('\n'),
-    estimated_subtotal: `${summary.subtotal} (delivery fee, if any, confirmed by Aduke)`,
+    estimated_subtotal: `${summary.subtotal} ${SUBTOTAL_NOTE}`,
     notes: summary.notes,
   };
+}
+
+/** A wa.me link that opens WhatsApp to `phone` with the Order Request pre-typed. */
+export function orderRequestWhatsAppLink(summary, phone) {
+  const lines = [
+    "Hello Aduke, I've sent an Order Request from your website.",
+    '',
+    `Name: ${summary.name}`,
+    `Phone: ${summary.phone}`,
+    `Email: ${summary.email}`,
+    `Fulfilment: ${summary.fulfilment}`,
+    ...(summary.fulfilment === 'Delivery' ? [`Address: ${summary.address}, ${summary.town}`] : []),
+    `Requested Date: ${summary.requestedDate}`,
+    '',
+    ...summary.lines.map((line) => `${line.label}: ${line.total}`),
+    `Estimated subtotal: ${summary.subtotal} ${SUBTOTAL_NOTE}`,
+    ...(summary.notes ? ['', `Notes: ${summary.notes}`] : []),
+  ];
+  return `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
