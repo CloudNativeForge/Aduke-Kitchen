@@ -3,6 +3,7 @@ import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../App';
 
+export const TEST_ACCESS_KEY = 'test-access-key';
 export const WEB3FORMS_URL = 'https://api.web3forms.com/submit';
 
 // Response bodies follow Web3Forms' documented shape: { success, message }.
@@ -19,7 +20,10 @@ const web3formsResponses = {
  * Returns the user-event instance, every form body sent to Web3Forms,
  * and every URL opened in a new window.
  */
-export function renderApp({ route = '/', now, web3forms = 'success' } = {}) {
+export function renderApp({ route = '/', now, web3forms = 'success', accessKey = TEST_ACCESS_KEY } = {}) {
+  if (accessKey) process.env.REACT_APP_WEB3FORMS_ACCESS_KEY = accessKey;
+  else delete process.env.REACT_APP_WEB3FORMS_ACCESS_KEY;
+
   if (now) {
     jest.useFakeTimers('modern');
     jest.setSystemTime(new Date(now));

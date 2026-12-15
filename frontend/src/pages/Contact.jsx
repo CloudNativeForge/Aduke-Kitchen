@@ -5,8 +5,8 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Textarea } from '../components/ui/textarea';
 import { Label } from '../components/ui/label';
-import { useToast } from '../hooks/use-toast';
 import { contactInfo } from '../mockData';
+import { sendForm } from '../lib/web3forms';
 
 /* Modern SVG icons for contact – consistent 24×24, rounded style */
 const ContactIcons = {
@@ -35,27 +35,30 @@ const ContactIcons = {
   ),
 };
 
-const Contact = () => {
-  const { toast } = useToast();
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    message: ''
-  });
+const emptyEnquiry = { name: '', email: '', phone: '', message: '' };
 
-  const handleSubmit = (e) => {
+const Contact = () => {
+  const [formData, setFormData] = useState(emptyEnquiry);
+  const [botcheck, setBotcheck] = useState(false);
+  // 'idle' | 'sending' | 'sent' | 'failed'
+  const [status, setStatus] = useState('idle');
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Mock form submission
-    toast({
-      title: "Message sent!",
-      description: "We'll get back to you as soon as possible.",
-    });
-    setFormData({ name: '', email: '', phone: '', message: '' });
+    if (status === 'sending') return;
+    setStatus('sending');
+    try {
+      await sendForm({ subject: `Enquiry from ${formData.name}`, ...formData, botcheck });
+      setFormData(emptyEnquiry);
+      setStatus('sent');
+    } catch {
+      setStatus('failed');
+    }
   };
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+    if (status !== 'sending') setStatus('idle');
   };
 
   const contactDetails = [
@@ -201,12 +204,37 @@ const Contact = () => {
                     />
                   </div>
 
+                  {/* Honeypot: hidden from people, ticked only by spam bots */}
+                  <input
+                    type="checkbox"
+                    name="botcheck"
+                    className="hidden"
+                    style={{ display: 'none' }}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    checked={botcheck}
+                    onChange={(e) => setBotcheck(e.target.checked)}
+                  />
+
+                  {status === 'sent' && (
+                    <p role="status" className="rounded-lg bg-green-50 p-4 text-green-800">
+                      Message sent! We'll get back to you as soon as possible.
+                    </p>
+                  )}
+                  {status === 'failed' && (
+                    <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-800">
+                      Sorry, your message couldn't be sent. Please try again, or call us on{' '}
+                      {contactInfo.phone}.
+                    </p>
+                  )}
+
                   <Button
                     type="submit"
+                    disabled={status === 'sending'}
                     className="w-full bg-orange-600 hover:bg-orange-700 active:bg-orange-800 text-white py-6 text-lg transition-colors"
                   >
                     <Send className="h-5 w-5 mr-2" />
-                    Send Message
+                    {status === 'sending' ? 'Sending…' : 'Send Message'}
                   </Button>
                 </form>
               </CardContent>
