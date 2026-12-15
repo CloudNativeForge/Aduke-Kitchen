@@ -22,7 +22,9 @@ export const emptyOrderRequestForm = {
   name: '',
   phone: '',
   email: '',
-  fulfilment: 'Pickup',
+  fulfilment: '',
+  address: '',
+  town: '',
   date: '',
   hour: '',
   notes: '',
@@ -80,6 +82,13 @@ export function validateOrderRequest(form, now) {
   if (form.phone.replace(/\D/g, '').length < 10) errors.phone = 'Please enter a phone number Aduke can call.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = 'Please enter a valid email address.';
 
+  if (form.fulfilment !== 'Delivery' && form.fulfilment !== 'Pickup') {
+    errors.fulfilment = 'Please choose Delivery or Pickup.';
+  } else if (form.fulfilment === 'Delivery') {
+    if (!form.address.trim()) errors.address = 'Please enter the delivery address.';
+    if (!form.town) errors.town = 'Please choose your town.';
+  }
+
   const tooSoon = `Please choose a date and time at least ${NOTICE_HOURS} hours from now.`;
   if (!parseDate(form.date)) {
     errors.date = 'Please choose a Requested Date.';
@@ -105,6 +114,7 @@ export function summariseOrderRequest(cart, form) {
     phone: form.phone.trim(),
     email: form.email.trim(),
     fulfilment: form.fulfilment,
+    ...(form.fulfilment === 'Delivery' && { address: form.address.trim(), town: form.town }),
     requestedDate: describeRequestedDate(form.date, form.hour),
     lines,
     subtotal: formatCad(subtotal),
@@ -120,6 +130,7 @@ export function orderRequestEmail(summary) {
     phone: summary.phone,
     email: summary.email,
     fulfilment: summary.fulfilment,
+    ...(summary.fulfilment === 'Delivery' && { delivery_address: summary.address, town: summary.town }),
     requested_date: summary.requestedDate,
     items: summary.lines.map((line) => `${line.label}: ${line.total}`).join('\n'),
     estimated_subtotal: `${summary.subtotal} (delivery fee, if any, confirmed by Aduke)`,

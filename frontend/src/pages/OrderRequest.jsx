@@ -7,7 +7,7 @@ import { Input } from '../components/ui/input';
 import { Textarea } from '../components/ui/textarea';
 import { Label } from '../components/ui/label';
 import { useCart } from '../contexts/CartContext';
-import { contactInfo } from '../mockData';
+import { contactInfo, deliveryTowns } from '../mockData';
 import { sendForm } from '../lib/web3forms';
 import {
   availableSlots,
@@ -59,6 +59,12 @@ function Confirmation({ summary }) {
         <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-2 text-gray-700">
           <dt className="font-medium">Fulfilment</dt>
           <dd>{summary.fulfilment}</dd>
+          {summary.fulfilment === 'Delivery' && (
+            <>
+              <dt className="font-medium">Address</dt>
+              <dd>{`${summary.address}, ${summary.town}`}</dd>
+            </>
+          )}
           <dt className="font-medium">Requested Date</dt>
           <dd>{summary.requestedDate}</dd>
           {summary.notes && (
@@ -176,12 +182,58 @@ const OrderRequest = () => {
               </div>
             </div>
 
-            <fieldset>
-              <legend className="text-sm font-medium">Pickup</legend>
-              <p className="mt-1 text-sm text-gray-600">
-                You collect your food from Aduke's Kitchen. The pickup address is shared once Aduke
-                confirms your Order Request.
-              </p>
+            <fieldset aria-describedby={errors.fulfilment ? 'fulfilment-error' : undefined}>
+              <legend className="text-sm font-medium">Delivery or Pickup *</legend>
+              <div className="mt-2 flex gap-6">
+                {['Delivery', 'Pickup'].map((option) => (
+                  <label key={option} className="flex items-center gap-2 text-gray-700">
+                    <input
+                      type="radio"
+                      name="fulfilment"
+                      value={option}
+                      checked={form.fulfilment === option}
+                      onChange={handleChange}
+                      className="h-4 w-4 accent-orange-600"
+                    />
+                    {option}
+                  </label>
+                ))}
+              </div>
+              <FieldError id="fulfilment-error" message={errors.fulfilment} />
+
+              {form.fulfilment === 'Delivery' && (
+                <div className="mt-4 grid gap-6 sm:grid-cols-2">
+                  <div className="sm:col-span-2">
+                    <Label htmlFor="address">Delivery address *</Label>
+                    <Input type="text" autoComplete="street-address" {...fieldProps('address')} />
+                    <FieldError id="address-error" message={errors.address} />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <Label htmlFor="town">Town *</Label>
+                    <select
+                      {...fieldProps('town')}
+                      className="mt-2 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
+                    >
+                      <option value="">Choose your town</option>
+                      {deliveryTowns.map((town) => (
+                        <option key={town} value={town}>
+                          {town}
+                        </option>
+                      ))}
+                    </select>
+                    <FieldError id="town-error" message={errors.town} />
+                  </div>
+                  <p className="sm:col-span-2 -mt-2 text-sm text-gray-500">
+                    Any delivery fee is confirmed by Aduke with your Order Request.
+                  </p>
+                </div>
+              )}
+              {form.fulfilment === 'Pickup' && (
+                <p className="mt-3 text-sm text-gray-600">
+                  You collect your food from Aduke's Kitchen. The pickup address is shared once Aduke
+                  confirms your Order Request.
+                </p>
+              )}
             </fieldset>
 
             <div className="grid gap-6 sm:grid-cols-2">
