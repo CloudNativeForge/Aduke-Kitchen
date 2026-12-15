@@ -60,6 +60,7 @@ test('a Pickup Order Request is emailed to Aduke, confirmed on screen, and empti
       items: '2 × Jollof Rice (Large): $140.00 CAD\n1 × Puff Puff (Small): $25.00 CAD',
       estimated_subtotal: '$165.00 CAD (delivery fee, if any, confirmed by Aduke)',
       notes: 'No pepper in the puff puff please',
+      replyto: 'ada@example.com',
       botcheck: false,
     },
   ]);
@@ -330,4 +331,44 @@ test('the WhatsApp message for Pickup leaves out the address and empty notes', a
   expect(text).toContain('Fulfilment: Pickup\nRequested Date: Friday 18 December 2026 at 2 PM');
   expect(text).not.toContain('Address:');
   expect(text).not.toContain('Notes:');
+});
+
+test('the same Menu Item and Size added twice is listed and sent as two lines', async () => {
+  const consoleError = jest.spyOn(console, 'error');
+  const { user, sentForms } = renderApp({ route: '/menu', now: NOW });
+  await addToCart(user, 'Jollof Rice', { size: 'Large' });
+  await addToCart(user, 'Jollof Rice', { size: 'Large' });
+  const cart = await openCart(user);
+  await user.click(within(cart).getByRole('link', { name: /send order request/i }));
+
+  const summary = await screen.findByRole('region', { name: 'Your Cart' });
+  expect(within(summary).getAllByText('1 × Jollof Rice (Large)')).toHaveLength(2);
+  const keyWarnings = consoleError.mock.calls.filter(([message]) => String(message).includes('same key'));
+  expect(keyWarnings).toEqual([]);
+
+  await fillCustomerDetails(user);
+  await choosePickup(user);
+  await chooseRequestedDate(user, '2026-12-18', '2 PM');
+  await user.click(sendButton());
+  await screen.findByRole('heading', { name: /order request sent/i });
+  expect(sentForms[0].items).toBe('1 × Jollof Rice (Large): $70.00 CAD\n1 × Jollof Rice (Large): $70.00 CAD');
+  consoleError.mockRestore();
+});
+
+test('changing the date clears a time that is no longer offered, and asks for a new one', async () => {
+  // Tuesday 3:30 PM: Thursday only offers 4 PM onward.
+  const { user, sentForms } = renderApp({ route: '/menu', now: new Date(2026, 11, 15, 15, 30) });
+  await fillCartAndOpenOrderRequest(user);
+  await fillCustomerDetails(user);
+  await choosePickup(user);
+  await chooseRequestedDate(user, '2026-12-18', '10 AM');
+
+  const dateInput = screen.getByLabelText(/requested date/i);
+  await user.clear(dateInput);
+  await user.type(dateInput, '2026-12-17');
+  expect(screen.getByLabelText(/time/i)).toHaveValue('');
+
+  await user.click(sendButton());
+  expect(screen.getByText('Please choose a time.')).toBeInTheDocument();
+  expect(sentForms).toHaveLength(0);
 });

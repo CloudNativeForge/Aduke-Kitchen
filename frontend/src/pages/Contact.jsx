@@ -7,6 +7,7 @@ import { Textarea } from '../components/ui/textarea';
 import { Label } from '../components/ui/label';
 import { contactInfo } from '../mockData';
 import { sendForm } from '../lib/web3forms';
+import { Honeypot } from '../components/Honeypot';
 
 /* Modern SVG icons for contact – consistent 24×24, rounded style */
 const ContactIcons = {
@@ -38,7 +39,7 @@ const ContactIcons = {
 const emptyEnquiry = { name: '', email: '', phone: '', message: '' };
 
 const Contact = () => {
-  const [formData, setFormData] = useState(emptyEnquiry);
+  const [enquiry, setEnquiry] = useState(emptyEnquiry);
   const [botcheck, setBotcheck] = useState(false);
   // 'idle' | 'sending' | 'sent' | 'failed'
   const [status, setStatus] = useState('idle');
@@ -48,8 +49,8 @@ const Contact = () => {
     if (status === 'sending') return;
     setStatus('sending');
     try {
-      await sendForm({ subject: `Enquiry from ${formData.name}`, ...formData, botcheck });
-      setFormData(emptyEnquiry);
+      await sendForm({ subject: `Enquiry from ${enquiry.name}`, ...enquiry, botcheck });
+      setEnquiry(emptyEnquiry);
       setStatus('sent');
     } catch {
       setStatus('failed');
@@ -57,7 +58,7 @@ const Contact = () => {
   };
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setEnquiry({ ...enquiry, [e.target.name]: e.target.value });
     if (status !== 'sending') setStatus('idle');
   };
 
@@ -139,7 +140,7 @@ const Contact = () => {
             <Card className="shadow-xl">
               <CardContent className="p-8">
                 <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-6">
-                  Send Us a <span className="text-orange-600">Message</span>
+                  Send Us an <span className="text-orange-600">Enquiry</span>
                 </h2>
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div>
@@ -151,7 +152,7 @@ const Contact = () => {
                       name="name"
                       type="text"
                       required
-                      value={formData.name}
+                      value={enquiry.name}
                       onChange={handleChange}
                       className="mt-2"
                       placeholder="Your full name"
@@ -167,7 +168,7 @@ const Contact = () => {
                       name="email"
                       type="email"
                       required
-                      value={formData.email}
+                      value={enquiry.email}
                       onChange={handleChange}
                       className="mt-2"
                       placeholder="your.email@example.com"
@@ -182,7 +183,7 @@ const Contact = () => {
                       id="phone"
                       name="phone"
                       type="tel"
-                      value={formData.phone}
+                      value={enquiry.phone}
                       onChange={handleChange}
                       className="mt-2"
                       placeholder="+1 (123) 456-7890"
@@ -197,33 +198,23 @@ const Contact = () => {
                       id="message"
                       name="message"
                       required
-                      value={formData.message}
+                      value={enquiry.message}
                       onChange={handleChange}
                       className="mt-2 min-h-32"
                       placeholder="Tell us how we can help you..."
                     />
                   </div>
 
-                  {/* Honeypot: hidden from people, ticked only by spam bots */}
-                  <input
-                    type="checkbox"
-                    name="botcheck"
-                    className="hidden"
-                    style={{ display: 'none' }}
-                    tabIndex={-1}
-                    autoComplete="off"
-                    checked={botcheck}
-                    onChange={(e) => setBotcheck(e.target.checked)}
-                  />
+                  <Honeypot checked={botcheck} onChange={setBotcheck} />
 
                   {status === 'sent' && (
                     <p role="status" className="rounded-lg bg-green-50 p-4 text-green-800">
-                      Message sent! We'll get back to you as soon as possible.
+                      Enquiry sent! We'll get back to you as soon as possible.
                     </p>
                   )}
                   {status === 'failed' && (
                     <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-800">
-                      Sorry, your message couldn't be sent. Please try again, or call us on{' '}
+                      Sorry, your Enquiry couldn't be sent. Please try again, or call us on{' '}
                       {contactInfo.phone}.
                     </p>
                   )}
@@ -234,7 +225,7 @@ const Contact = () => {
                     className="w-full bg-orange-600 hover:bg-orange-700 active:bg-orange-800 text-white py-6 text-lg transition-colors"
                   >
                     <Send className="h-5 w-5 mr-2" />
-                    {status === 'sending' ? 'Sending…' : 'Send Message'}
+                    {status === 'sending' ? 'Sending…' : 'Send Enquiry'}
                   </Button>
                 </form>
               </CardContent>

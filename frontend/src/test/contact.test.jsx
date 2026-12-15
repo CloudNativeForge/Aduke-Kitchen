@@ -12,9 +12,9 @@ test('an Enquiry is sent to Aduke with Reply going to the Customer', async () =>
   const { user, sentForms } = renderApp({ route: '/contact' });
 
   await fillContactForm(user);
-  await user.click(screen.getByRole('button', { name: /send message/i }));
+  await user.click(screen.getByRole('button', { name: /send enquiry/i }));
 
-  expect(await screen.findByText(/message sent/i)).toBeInTheDocument();
+  expect(await screen.findByText(/enquiry sent/i)).toBeInTheDocument();
   expect(sentForms).toEqual([
     {
       access_key: TEST_ACCESS_KEY,
@@ -24,6 +24,7 @@ test('an Enquiry is sent to Aduke with Reply going to the Customer', async () =>
       email: 'ada@example.com',
       phone: '905-555-0100',
       message: 'Do you cater for 80 guests?',
+      replyto: 'ada@example.com',
       botcheck: false,
     },
   ]);
@@ -35,14 +36,14 @@ test.each([
   ['Web3Forms rejects it', { web3forms: 'failure' }],
   ['the network is down', { web3forms: 'networkError' }],
   ['no access key is configured', { accessKey: null }],
-])('when %s, the Customer sees an error and keeps their message', async (_, options) => {
+])('when %s, the Customer sees an error and keeps their Enquiry', async (_, options) => {
   const { user } = renderApp({ route: '/contact', ...options });
 
   await fillContactForm(user);
-  await user.click(screen.getByRole('button', { name: /send message/i }));
+  await user.click(screen.getByRole('button', { name: /send enquiry/i }));
 
   expect(await screen.findByRole('alert')).toHaveTextContent(/couldn't be sent/i);
-  expect(screen.queryByText(/message sent/i)).not.toBeInTheDocument();
+  expect(screen.queryByText(/enquiry sent/i)).not.toBeInTheDocument();
   expect(screen.getByLabelText(/message/i)).toHaveValue('Do you cater for 80 guests?');
 });
 
@@ -53,14 +54,14 @@ test('the contact form cannot be sent twice while sending', async () => {
   global.fetch = jest.fn((...args) => new Promise((resolve) => { finishSending = () => resolve(realFetch(...args)); }));
 
   await fillContactForm(user);
-  await user.click(screen.getByRole('button', { name: /send message/i }));
+  await user.click(screen.getByRole('button', { name: /send enquiry/i }));
   const sendingButton = screen.getByRole('button', { name: /sending/i });
   expect(sendingButton).toBeDisabled();
   await user.click(sendingButton);
   expect(global.fetch).toHaveBeenCalledTimes(1);
 
   finishSending();
-  expect(await screen.findByText(/message sent/i)).toBeInTheDocument();
+  expect(await screen.findByText(/enquiry sent/i)).toBeInTheDocument();
   expect(sentForms).toHaveLength(1);
 });
 

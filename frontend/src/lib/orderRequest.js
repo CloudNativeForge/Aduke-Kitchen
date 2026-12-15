@@ -99,7 +99,7 @@ export function validateOrderRequest(form, now) {
   } else if (form.hour === '') {
     errors.hour = 'Please choose a time.';
   } else if (slotStart(form.date, Number(form.hour)) < earliestStart(now)) {
-    errors.date = tooSoon;
+    errors.hour = tooSoon;
   }
   return errors;
 }

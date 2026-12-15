@@ -9,10 +9,13 @@ import { Label } from '../components/ui/label';
 import { useCart } from '../contexts/CartContext';
 import { contactInfo, deliveryTowns } from '../mockData';
 import { sendForm } from '../lib/web3forms';
+import { Honeypot } from '../components/Honeypot';
 import {
   availableSlots,
   earliestRequestedDate,
   emptyOrderRequestForm,
+  NOTICE_HOURS,
+  TIME_SLOTS,
   orderRequestEmail,
   orderRequestWhatsAppLink,
   summariseOrderRequest,
@@ -31,8 +34,8 @@ function FieldError({ id, message }) {
 function SummaryList({ summary }) {
   return (
     <ul className="divide-y divide-gray-100">
-      {summary.lines.map((line) => (
-        <li key={line.label} className="flex justify-between py-2 text-gray-700">
+      {summary.lines.map((line, index) => (
+        <li key={index} className="flex justify-between py-2 text-gray-700">
           <span>{line.label}</span>
           <span className="font-medium">{line.total}</span>
         </li>
@@ -110,7 +113,12 @@ const OrderRequest = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => {
+      const next = { ...prev, [name]: value };
+      const hourStillOffered = availableSlots(next.date, new Date()).some((s) => String(s.hour) === String(next.hour));
+      if (name === 'date' && !hourStillOffered) next.hour = '';
+      return next;
+    });
     setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
@@ -151,7 +159,7 @@ const OrderRequest = () => {
       <Card className="shadow-xl">
         <CardContent className="p-8 text-center space-y-4">
           <h1 className="text-2xl font-bold text-gray-900">Your Cart is empty</h1>
-          <p className="text-gray-600">Add some dishes from the menu, then send your Order Request.</p>
+          <p className="text-gray-600">Add Menu Items from the menu, then send your Order Request.</p>
           <Link to="/menu">
             <Button className="bg-orange-600 hover:bg-orange-700">Browse the menu</Button>
           </Link>
@@ -274,7 +282,8 @@ const OrderRequest = () => {
               </div>
             </div>
             <p className="-mt-4 text-sm text-gray-500">
-              Please allow at least 48 hours. Times are between 10 AM and 7 PM.
+              Please allow at least {NOTICE_HOURS} hours. Times are between {TIME_SLOTS[0].label} and{' '}
+              {TIME_SLOTS[TIME_SLOTS.length - 1].label}.
             </p>
 
             <div>
@@ -282,17 +291,7 @@ const OrderRequest = () => {
               <Textarea {...fieldProps('notes')} className="mt-2 min-h-24" />
             </div>
 
-            {/* Honeypot: hidden from people, ticked only by spam bots */}
-            <input
-              type="checkbox"
-              name="botcheck"
-              className="hidden"
-              style={{ display: 'none' }}
-              tabIndex={-1}
-              autoComplete="off"
-              checked={botcheck}
-              onChange={(e) => setBotcheck(e.target.checked)}
-            />
+            <Honeypot checked={botcheck} onChange={setBotcheck} />
 
             {status === 'failed' && (
               <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-800">
