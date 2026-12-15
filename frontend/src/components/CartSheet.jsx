@@ -10,6 +10,7 @@ import {
 } from './ui/sheet';
 import { Button } from './ui/button';
 import { useCart } from '../contexts/CartContext';
+import { formatCad } from '../lib/money';
 
 export function CartSheet({ open, onOpenChange }) {
   const { cart, cartCount, removeFromCart, updateQuantity, clearCart } = useCart();
@@ -78,7 +79,7 @@ export function CartSheet({ open, onOpenChange }) {
                           )}
                         </div>
                         <p className="text-orange-600 font-semibold mt-1">
-                          ${lineTotal.toFixed(2)}
+                          {formatCad(lineTotal)}
                         </p>
                         <div className="flex items-center gap-1 mt-2">
                           <Button
@@ -120,9 +121,12 @@ export function CartSheet({ open, onOpenChange }) {
 
               <div className="mt-6 pt-4 border-t border-gray-200">
                 <div className="flex justify-between text-lg font-semibold">
-                  <span>Total</span>
-                  <span className="text-orange-600">${total.toFixed(2)}</span>
+                  <span>Estimated subtotal</span>
+                  <span className="text-orange-600">{formatCad(total)}</span>
                 </div>
+                <p className="mt-1 text-sm text-gray-500">
+                  Delivery fee, if any, is confirmed by Aduke. Nothing is charged now.
+                </p>
               </div>
             </>
           )}
