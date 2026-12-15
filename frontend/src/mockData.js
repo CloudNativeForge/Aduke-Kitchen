@@ -182,3 +182,16 @@ export const contactInfo = {
   hours: "Monday - Sunday: 10:00 AM - 8:00 PM",
   tiktok: "https://www.tiktok.com/@adukehkitchen"
 };
+// Towns offered for Delivery. "Other" lets Customers outside Durham Region ask.
+export const OUTSIDE_DURHAM = "Other, outside Durham (Aduke will confirm)";
+export const deliveryTowns = [
+  "Oshawa",
+  "Whitby",
+  "Ajax",
+  "Pickering",
+  "Clarington (Bowmanville/Courtice)",
+  "Scugog",
+  "Uxbridge",
+  "Brock",
+  OUTSIDE_DURHAM,
+];

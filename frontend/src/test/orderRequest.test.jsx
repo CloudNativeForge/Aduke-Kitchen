@@ -19,6 +19,16 @@ async function fillCustomerDetails(user) {
   await user.type(screen.getByLabelText(/^email/i), 'ada@example.com');
 }
 
+async function choosePickup(user) {
+  await user.click(screen.getByRole('radio', { name: /pickup/i }));
+}
+
+async function chooseDelivery(user, address, town) {
+  await user.click(screen.getByRole('radio', { name: /delivery/i }));
+  await user.type(screen.getByLabelText(/delivery address/i), address);
+  await user.selectOptions(screen.getByLabelText(/town/i), town);
+}
+
 async function chooseRequestedDate(user, date, slot) {
   await user.type(screen.getByLabelText(/requested date/i), date);
   await user.selectOptions(screen.getByLabelText(/time/i), slot);
@@ -31,6 +41,7 @@ test('a Pickup Order Request is emailed to Aduke, confirmed on screen, and empti
   await fillCartAndOpenOrderRequest(user);
 
   await fillCustomerDetails(user);
+  await choosePickup(user);
   await chooseRequestedDate(user, '2026-12-18', '2 PM');
   await user.type(screen.getByLabelText(/notes/i), 'No pepper in the puff puff please');
   await user.click(sendButton());
@@ -77,7 +88,6 @@ test('the Order Request form shows the Cart it will send', async () => {
   expect(within(summary).getByText('2 × Jollof Rice (Large)')).toBeInTheDocument();
   expect(within(summary).getByText('1 × Puff Puff (Small)')).toBeInTheDocument();
   expect(within(summary).getByText('$165.00 CAD')).toBeInTheDocument();
-  expect(screen.getByText(/pickup address is shared once aduke confirms/i)).toBeInTheDocument();
 });
 
 test('missing or invalid details are reported and nothing is sent', async () => {
@@ -146,6 +156,7 @@ test('if sending fails, the form and Cart are kept and the Customer sees an erro
   const { user } = renderApp({ route: '/menu', now: NOW, web3forms: 'failure' });
   await fillCartAndOpenOrderRequest(user);
   await fillCustomerDetails(user);
+  await choosePickup(user);
   await chooseRequestedDate(user, '2026-12-18', '2 PM');
   await user.click(sendButton());
 
@@ -164,6 +175,7 @@ test('an Order Request cannot be sent twice while sending', async () => {
 
   await fillCartAndOpenOrderRequest(user);
   await fillCustomerDetails(user);
+  await choosePickup(user);
   await chooseRequestedDate(user, '2026-12-18', '2 PM');
   await user.click(sendButton());
   const sending = screen.getByRole('button', { name: /sending/i });
@@ -186,4 +198,84 @@ test('with an empty Cart, the Order Request page points back to the menu', () =>
   renderApp({ route: '/order-request', now: NOW });
   expect(screen.getByRole('heading', { name: /your cart is empty/i })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /browse the menu/i })).toHaveAttribute('href', '/menu');
+});
+
+test('a Delivery Order Request includes the address and town in the email and on the confirmation', async () => {
+  const { user, sentForms } = renderApp({ route: '/menu', now: NOW });
+  await fillCartAndOpenOrderRequest(user);
+
+  await fillCustomerDetails(user);
+  await chooseDelivery(user, '12 Simcoe St N, Unit 4', 'Oshawa');
+  await chooseRequestedDate(user, '2026-12-18', '2 PM');
+  await user.click(sendButton());
+
+  expect(await screen.findByRole('heading', { name: /order request sent/i })).toBeInTheDocument();
+  expect(sentForms[0]).toMatchObject({
+    fulfilment: 'Delivery',
+    delivery_address: '12 Simcoe St N, Unit 4',
+    town: 'Oshawa',
+  });
+  expect(screen.getByText('Delivery')).toBeInTheDocument();
+  expect(screen.getByText('12 Simcoe St N, Unit 4, Oshawa')).toBeInTheDocument();
+});
+
+test('a Pickup Order Request asks for no address and tells the Customer when they get it', async () => {
+  const { user, sentForms } = renderApp({ route: '/menu', now: NOW });
+  await fillCartAndOpenOrderRequest(user);
+  await choosePickup(user);
+
+  expect(screen.queryByLabelText(/delivery address/i)).not.toBeInTheDocument();
+  expect(screen.queryByLabelText(/town/i)).not.toBeInTheDocument();
+  expect(screen.getByText(/pickup address is shared once aduke confirms/i)).toBeInTheDocument();
+
+  await fillCustomerDetails(user);
+  await chooseRequestedDate(user, '2026-12-18', '2 PM');
+  await user.click(sendButton());
+  await screen.findByRole('heading', { name: /order request sent/i });
+  expect(sentForms[0]).not.toHaveProperty('delivery_address');
+  expect(sentForms[0]).not.toHaveProperty('town');
+});
+
+test('Delivery without an address or town is reported and nothing is sent', async () => {
+  const { user, sentForms } = renderApp({ route: '/menu', now: NOW });
+  await fillCartAndOpenOrderRequest(user);
+  await fillCustomerDetails(user);
+  await user.click(screen.getByRole('radio', { name: /delivery/i }));
+  await chooseRequestedDate(user, '2026-12-18', '2 PM');
+  await user.click(sendButton());
+
+  expect(screen.getByText('Please enter the delivery address.')).toBeInTheDocument();
+  expect(screen.getByText('Please choose your town.')).toBeInTheDocument();
+  expect(sentForms).toHaveLength(0);
+});
+
+test('the Customer must choose Delivery or Pickup', async () => {
+  const { user, sentForms } = renderApp({ route: '/menu', now: NOW });
+  await fillCartAndOpenOrderRequest(user);
+  await fillCustomerDetails(user);
+  await chooseRequestedDate(user, '2026-12-18', '2 PM');
+  await user.click(sendButton());
+
+  expect(screen.getByText('Please choose Delivery or Pickup.')).toBeInTheDocument();
+  expect(sentForms).toHaveLength(0);
+});
+
+test('the town list covers Durham Region, with an option for addresses outside it', async () => {
+  const { user } = renderApp({ route: '/menu', now: NOW });
+  await fillCartAndOpenOrderRequest(user);
+  await user.click(screen.getByRole('radio', { name: /delivery/i }));
+
+  const towns = within(screen.getByLabelText(/town/i)).getAllByRole('option').map((o) => o.textContent);
+  expect(towns).toEqual([
+    'Choose your town',
+    'Oshawa',
+    'Whitby',
+    'Ajax',
+    'Pickering',
+    'Clarington (Bowmanville/Courtice)',
+    'Scugog',
+    'Uxbridge',
+    'Brock',
+    'Other, outside Durham (Aduke will confirm)',
+  ]);
 });
