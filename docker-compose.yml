@@ -42,6 +42,7 @@ services:
       - "3000:3000"
     environment:
       - REACT_APP_BACKEND_URL=http://localhost:8001
+      - REACT_APP_WEB3FORMS_ACCESS_KEY=${REACT_APP_WEB3FORMS_ACCESS_KEY:-}
       - WDS_SOCKET_PORT=0
       - CHOKIDAR_USEPOLLING=true
     volumes:
