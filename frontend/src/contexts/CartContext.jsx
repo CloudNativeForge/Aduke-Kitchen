@@ -1,18 +1,53 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { menuItems } from '../mockData';
 
 const CartContext = createContext(null);
 
+const STORAGE_KEY = 'adukes-kitchen:cart';
+
+function priceFor(item, size) {
+  return item.sizePrices && size && item.sizePrices[size] != null
+    ? item.sizePrices[size]
+    : item.price;
+}
+
+// Only Menu Item ids, Sizes and quantities are saved. Names and prices are
+// looked up from the current menu on load, so a saved Cart never shows a
+// stale price, and lines whose Menu Item or Size no longer exists are dropped.
+function loadCart() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
+    if (!Array.isArray(saved)) return [];
+    return saved.flatMap(({ id, size, quantity }) => {
+      const item = menuItems.find((m) => m.id === id);
+      const sizeOk = size == null ? !item?.sizes?.length : item?.sizes?.includes(size);
+      if (!item || !sizeOk || !Number.isInteger(quantity) || quantity < 1) return [];
+      return [{ ...item, size: size ?? null, quantity, price: priceFor(item, size) }];
+    });
+  } catch {
+    return [];
+  }
+}
+
+function saveCart(cart) {
+  try {
+    const saved = cart.map(({ id, size, quantity }) => ({ id, size, quantity }));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  } catch {
+    // Storage full or blocked: the Cart still works for this visit.
+  }
+}
+
 export function CartProvider({ children }) {
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState(loadCart);
+
+  useEffect(() => {
+    saveCart(cart);
+  }, [cart]);
 
   const addToCart = (item, options = {}) => {
     const { size = null, quantity = 1, unitPrice } = options;
-    const price =
-      unitPrice != null
-        ? unitPrice
-        : item.sizePrices && size && item.sizePrices[size] != null
-          ? item.sizePrices[size]
-          : item.price;
+    const price = unitPrice != null ? unitPrice : priceFor(item, size);
     const lineItem = { ...item, size, quantity, price };
     setCart((prev) => [...prev, lineItem]);
   };
