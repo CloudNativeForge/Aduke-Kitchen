@@ -279,3 +279,55 @@ test('the town list covers Durham Region, with an option for addresses outside i
     'Other, outside Durham (Aduke will confirm)',
   ]);
 });
+
+test('after sending, the Customer can also send the Order Request to Aduke on WhatsApp', async () => {
+  const { user, openedLinks } = renderApp({ route: '/menu', now: NOW });
+  await fillCartAndOpenOrderRequest(user);
+  await fillCustomerDetails(user);
+  await chooseDelivery(user, '12 Simcoe St N, Unit 4', 'Oshawa');
+  await chooseRequestedDate(user, '2026-12-18', '2 PM');
+  await user.type(screen.getByLabelText(/notes/i), 'No pepper in the puff puff please');
+  await user.click(sendButton());
+  await screen.findByRole('heading', { name: /order request sent/i });
+
+  await user.click(screen.getByRole('button', { name: /send on whatsapp/i }));
+
+  expect(openedLinks).toHaveLength(1);
+  const link = new URL(openedLinks[0]);
+  expect(`${link.origin}${link.pathname}`).toBe('https://wa.me/14374105630');
+  expect(link.searchParams.get('text')).toBe(
+    [
+      "Hello Aduke, I've sent an Order Request from your website.",
+      '',
+      'Name: Ada Obi',
+      'Phone: 905-555-0100',
+      'Email: ada@example.com',
+      'Fulfilment: Delivery',
+      'Address: 12 Simcoe St N, Unit 4, Oshawa',
+      'Requested Date: Friday 18 December 2026 at 2 PM',
+      '',
+      '2 × Jollof Rice (Large): $140.00 CAD',
+      '1 × Puff Puff (Small): $25.00 CAD',
+      'Estimated subtotal: $165.00 CAD (delivery fee, if any, confirmed by Aduke)',
+      '',
+      'Notes: No pepper in the puff puff please',
+    ].join('\n')
+  );
+});
+
+test('the WhatsApp message for Pickup leaves out the address and empty notes', async () => {
+  const { user, openedLinks } = renderApp({ route: '/menu', now: NOW });
+  await fillCartAndOpenOrderRequest(user);
+  await fillCustomerDetails(user);
+  await choosePickup(user);
+  await chooseRequestedDate(user, '2026-12-18', '2 PM');
+  await user.click(sendButton());
+  await screen.findByRole('heading', { name: /order request sent/i });
+
+  await user.click(screen.getByRole('button', { name: /send on whatsapp/i }));
+
+  const text = new URL(openedLinks[0]).searchParams.get('text');
+  expect(text).toContain('Fulfilment: Pickup\nRequested Date: Friday 18 December 2026 at 2 PM');
+  expect(text).not.toContain('Address:');
+  expect(text).not.toContain('Notes:');
+});
