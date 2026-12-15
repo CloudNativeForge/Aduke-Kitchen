@@ -37,7 +37,7 @@ _Avoid_: Client, user, buyer
 How the **Customer** gets the food: **Delivery** or **Pickup**.
 
 **Delivery**:
-**Fulfilment** where Aduke's Kitchen brings the food to the **Customer**'s address in Durham Region. Any delivery fee is quoted by Aduke when she confirms the **Order**.
+**Fulfilment** where Aduke's Kitchen brings the food to the **Customer**'s address, normally within Durham Region; addresses outside it only if Aduke agrees. Any delivery fee is quoted by Aduke when she confirms the **Order**.
 
 **Pickup**:
 **Fulfilment** where the **Customer** collects the food from Aduke's Kitchen. The pickup address is shared only once the **Order** is confirmed.
