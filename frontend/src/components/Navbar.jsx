@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, ShoppingCart, Search, User, Phone } from 'lucide-react';
+import { Menu, X, ShoppingCart, Search, User, UtensilsCrossed } from 'lucide-react';
 import { Button } from './ui/button';
 import { useCart } from '../contexts/CartContext';
 import { CartSheet } from './CartSheet';
@@ -91,18 +91,20 @@ const Navbar = () => {
                 {cartCount}
               </span>
             </Button>
-            <a href="tel:+14374105630">
-              <Button className="bg-orange-600 hover:bg-orange-700 active:bg-orange-800 text-white transition-colors">
-                <Phone className="h-4 w-4 mr-2" />
+            <Button asChild className="bg-orange-600 hover:bg-orange-700 active:bg-orange-800 text-white transition-colors">
+              <Link to="/menu">
+                <UtensilsCrossed className="h-4 w-4 mr-2" />
                 Order Now
-              </Button>
-            </a>
+              </Link>
+            </Button>
           </div>
 
           {/* Mobile Menu Button */}
           <button
             className="md:hidden p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMobileMenuOpen}
           >
             {isMobileMenuOpen ? (
               <X className="h-6 w-6 text-gray-700" />
@@ -143,12 +145,12 @@ const Navbar = () => {
               Cart {cartCount > 0 && `(${cartCount})`}
             </button>
             <div className="pt-4 space-y-3">
-              <a href="tel:+14374105630" className="block">
-                <Button className="w-full bg-orange-600 hover:bg-orange-700 active:bg-orange-800 text-white transition-colors">
-                  <Phone className="h-4 w-4 mr-2" />
+              <Button asChild className="w-full bg-orange-600 hover:bg-orange-700 active:bg-orange-800 text-white transition-colors">
+                <Link to="/menu" onClick={() => setIsMobileMenuOpen(false)}>
+                  <UtensilsCrossed className="h-4 w-4 mr-2" />
                   Order Now
-                </Button>
-              </a>
+                </Link>
+              </Button>
             </div>
           </div>
         </div>
