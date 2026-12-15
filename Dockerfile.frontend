@@ -1,21 +1,36 @@
-FROM node:20-alpine
+# Build context: ./frontend
+#
+# Targets:
+#   dev  - CRA/craco dev server with hot reload (used by docker-compose)
+#   (default, last stage) - production: static build served by nginx
 
+# ---------- dependencies ----------
+FROM node:20-alpine AS deps
 WORKDIR /app
-
-# Copy package files
 COPY package.json yarn.lock* ./
+RUN yarn install --frozen-lockfile --network-timeout 600000
 
-# Install dependencies
-RUN yarn install
-
-# Copy frontend code
+# ---------- development ----------
+FROM deps AS dev
 COPY . .
-
-# Expose port
-EXPOSE 3000
-
-# Set environment variable
 ENV CHOKIDAR_USEPOLLING=true
-
-# Start the development server
+EXPOSE 3000
 CMD ["yarn", "start"]
+
+# ---------- production build ----------
+FROM deps AS build
+COPY . .
+# CRA inlines REACT_APP_* at build time, so pass them as build args
+ARG REACT_APP_BACKEND_URL
+ENV REACT_APP_BACKEND_URL=$REACT_APP_BACKEND_URL \
+    NODE_ENV=production \
+    GENERATE_SOURCEMAP=false
+RUN yarn build
+
+# ---------- production runtime ----------
+FROM nginx:1.27-alpine AS prod
+# nginx renders templates in /etc/nginx/templates with envsubst on startup
+ENV PORT=8080
+COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=build /app/build /usr/share/nginx/html
+EXPOSE 8080
