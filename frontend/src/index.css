@@ -73,6 +73,12 @@ code {
     }
 }
 
+/* Sharper rendering for menu/food images when scaled */
+.img-menu-food {
+    image-rendering: -webkit-optimize-contrast;
+    backface-visibility: hidden;
+}
+
 @layer base {
     * {
         @apply border-border;

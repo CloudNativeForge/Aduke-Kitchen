@@ -1,14 +1,13 @@
 import React from 'react';
-import { Award, Heart, Users, Clock } from 'lucide-react';
+import { Award, Heart, Users } from 'lucide-react';
 import { Card, CardContent } from '../components/ui/card';
 import { aboutContent } from '../mockData';
 
 const About = () => {
   const stats = [
-    { icon: Users, label: 'Happy Customers', value: '500+' },
-    { icon: Clock, label: 'Years Experience', value: '5+' },
-    { icon: Award, label: 'Dishes Served', value: '10,000+' },
-    { icon: Heart, label: 'Five Star Reviews', value: '200+' }
+    { icon: Users, label: 'Happy Customers', value: '50+' },
+    { icon: Award, label: 'Dishes Served', value: '100+' },
+    { icon: Heart, label: 'Five Star Reviews', value: '30+' }
   ];
 
   return (
@@ -35,7 +34,7 @@ const About = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Stats Section */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-20">
           {stats.map((stat, index) => {
             const IconComponent = stat.icon;
             return (

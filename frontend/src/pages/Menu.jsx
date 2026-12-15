@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -9,7 +10,10 @@ import { useCart } from '../contexts/CartContext';
 import { ItemDialog } from '../components/ItemDialog';
 
 const Menu = () => {
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [searchParams] = useSearchParams();
+  const categoryFromUrl = searchParams.get('category');
+  const validCategory = categoryFromUrl && categories.some((c) => c.name === categoryFromUrl);
+  const [selectedCategory, setSelectedCategory] = useState(validCategory ? categoryFromUrl : 'All');
   const [searchQuery, setSearchQuery] = useState('');
   const [dialogItem, setDialogItem] = useState(null);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -94,7 +98,7 @@ const Menu = () => {
                 <img
                   src={item.image}
                   alt={item.name}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 img-menu-food"
                 />
                 {item.popular && (
                   <Badge className="absolute top-4 right-4 bg-orange-600 hover:bg-orange-700">

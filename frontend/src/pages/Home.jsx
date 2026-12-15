@@ -79,7 +79,7 @@ const Home = () => {
             {categories.map((category) => {
               const IconComponent = categoryIcons[category.icon];
               return (
-                <Link key={category.id} to="/menu">
+                <Link key={category.id} to={`/menu?category=${encodeURIComponent(category.name)}`}>
                   <Card
                     className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-2 active:scale-[0.99] cursor-pointer border-2 hover:border-orange-500"
                   >

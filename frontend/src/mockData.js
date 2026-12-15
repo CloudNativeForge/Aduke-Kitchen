@@ -26,7 +26,7 @@ export const menuItems = [
   {
     id: 3,
     name: "Egusi Soup",
-    category: "Bulk/Trays",
+    category: "Soups",
     description: "Rich melon seed soup with assorted meat and fresh vegetables",
     price: 100,
     sizePrices: { Small: 85, Medium: 100, Large: 120 },
@@ -37,7 +37,7 @@ export const menuItems = [
   {
     id: 4,
     name: "Efo-Riro Soup",
-    category: "Bulk/Trays",
+    category: "Soups",
     description: "Traditional Nigerian spinach stew with assorted meat and stockfish",
     price: 100,
     sizePrices: { Small: 85, Medium: 100, Large: 120 },
@@ -48,7 +48,7 @@ export const menuItems = [
   {
     id: 5,
     name: "Vegetable Soup",
-    category: "Bulk/Trays",
+    category: "Soups",
     description: "Healthy vegetable soup packed with nutrients and traditional flavors",
     price: 90,
     sizePrices: { Small: 75, Medium: 90, Large: 105 },
@@ -66,6 +66,28 @@ export const menuItems = [
     image: "https://customer-assets.emergentagent.com/job_adukes-kitchen/artifacts/r0t08rer_image.png",
     sizes: ["Small", "Medium"],
     popular: true
+  },
+  {
+    id: 9,
+    name: "Sausage Roll",
+    category: "Finger Foods",
+    description: "Flaky pastry wrapped around seasoned sausage, perfect as a snack",
+    price: 25,
+    sizePrices: { Small: 20, Medium: 25 },
+    image: "/images/sausage-roll.png",
+    sizes: ["Small", "Medium"],
+    popular: false
+  },
+  {
+    id: 11,
+    name: "Meatpie",
+    category: "Finger Foods",
+    description: "Flaky pastry filled with seasoned minced meat and vegetables, a Nigerian favourite",
+    price: 28,
+    sizePrices: { Small: 22, Medium: 28 },
+    image: "/images/meatpie.png",
+    sizes: ["Small", "Medium"],
+    popular: false
   },
   {
     id: 10,
@@ -95,8 +117,8 @@ export const categories = [
   },
   {
     id: 3,
-    name: "Sauces",
-    description: "Homemade authentic sauces",
+    name: "Soups",
+    description: "Hearty traditional soups",
     icon: "Soup"
   },
   {
