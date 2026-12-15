@@ -2,7 +2,16 @@
 
 ## Deploying on Northflank
 
-If you see: **"failed to launch: determine start command: when there is no default process a command is required"**, set the start command for your service:
+The frontend is deployed as a static production build (not the dev server).
 
-- **In Northflank dashboard:** Open your service → **Run** (or **Deploy**) → **Override command** → set the start command to `yarn start` (for the frontend).
-- **Frontend:** Use build context `frontend` (the folder with `package.json`). A `Procfile` in `frontend` defines `web: yarn start` so buildpack-style builds get a default process. If you use a Dockerfile, use `Dockerfile.frontend` with context `frontend` so the image CMD is used.
+**Dockerfile build (recommended)**
+- Dockerfile: `Dockerfile.frontend`, build context: `frontend`. Leave the build target empty so the final `prod` stage is used.
+- The image runs nginx on port `8080` (override with the `PORT` env var). Expose port `8080` as HTTP.
+- Health check path: `/healthz`.
+- `REACT_APP_*` variables are baked in at build time, so set them as **build arguments**, not runtime env vars.
+
+**Buildpack build**
+- Build context: `frontend`. The buildpack runs `yarn build`; the `Procfile` (`web: yarn serve`) serves the `build` folder on `$PORT`.
+
+**Local development**
+- `docker-compose up --build` uses the `dev` stage of `Dockerfile.frontend` (hot-reloading dev server on port 3000).

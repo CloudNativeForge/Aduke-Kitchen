@@ -36,6 +36,7 @@ services:
     build:
       context: ./frontend
       dockerfile: ../Dockerfile.frontend
+      target: dev
     container_name: adukes-kitchen-frontend
     ports:
       - "3000:3000"
