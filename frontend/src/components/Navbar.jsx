@@ -83,6 +83,7 @@ const Navbar = () => {
               variant="ghost"
               size="icon"
               onClick={() => setCartOpen(true)}
+              aria-label="Open cart"
               className="hover:bg-orange-50 hover:text-orange-600 active:bg-orange-100 active:text-orange-700 transition-colors relative"
             >
               <ShoppingCart className="h-5 w-5" />

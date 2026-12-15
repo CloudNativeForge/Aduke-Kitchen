@@ -129,6 +129,7 @@ const Menu = () => {
                   ))}
                 </div>
                 <Button
+                  aria-label={`Add ${item.name} to cart`}
                   className="w-full bg-orange-600 hover:bg-orange-700 active:bg-orange-800 text-white group transition-colors"
                   onClick={(e) => {
                     e.stopPropagation();

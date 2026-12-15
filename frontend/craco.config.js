@@ -10,6 +10,14 @@ module.exports = {
       },
     },
   },
+  jest: {
+    configure: {
+      resolver: "<rootDir>/jest.resolver.js",
+      moduleNameMapper: {
+        "^@/(.*)$": "<rootDir>/src/$1",
+      },
+    },
+  },
   webpack: {
     alias: {
       "@": path.resolve(__dirname, "src"),
